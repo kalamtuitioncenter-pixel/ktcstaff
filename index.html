@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KTC Staff App</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1a2438; --card2:#212d47; --br:#2c3a58;
+    --tx:#eef2f9; --tx2:#a9b6cf; --tx3:#7686a8;
+    --pr:#4f7dfb; --pr-d:#3a63d6;
+    --grn:#16a34a; --red:#dc2626; --amb:#d97706;
+    --radius:12px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  body{padding-bottom:24px;}
+  .topbar{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--br);
+    padding:14px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar h1{font-size:15px;font-weight:800;margin:0;display:flex;align-items:center;gap:8px;}
+  .topbar .sub{font-size:11px;color:var(--tx3);margin-top:2px;}
+  .wrap{max-width:480px;margin:0 auto;padding:16px;}
+  .card{background:var(--card);border:1px solid var(--br);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+  .fl{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;
+    margin-bottom:6px;display:block;}
+  .fi{width:100%;padding:11px 12px;border-radius:9px;border:1.5px solid var(--br);background:var(--card2);
+    color:var(--tx);font-size:14px;font-family:inherit;outline:none;}
+  .fi:focus{border-color:var(--pr);}
+  .fg{margin-bottom:14px;}
+  .btn{width:100%;padding:13px;border-radius:9px;border:none;font-size:14px;font-weight:700;cursor:pointer;
+    font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:.12s;}
+  .btn-pr{background:var(--pr);color:#fff;}
+  .btn-pr:active{background:var(--pr-d);}
+  .btn-sm{padding:8px 12px;font-size:12px;width:auto;}
+  .btn-outline{background:transparent;border:1.5px solid var(--br);color:var(--tx2);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .row{display:flex;gap:10px;}
+  .row .fg{flex:1;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{padding:7px 14px;border-radius:20px;border:1.5px solid var(--br);background:var(--card2);
+    color:var(--tx2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .chip.sel{background:var(--pr);border-color:var(--pr);color:#fff;}
+  .tabbar{display:flex;gap:8px;margin-bottom:16px;}
+  .tab{flex:1;text-align:center;padding:11px;border-radius:9px;font-size:12.5px;font-weight:700;
+    cursor:pointer;border:1.5px solid var(--br);background:var(--card);color:var(--tx2);}
+  .tab.on{background:var(--pr);border-color:var(--pr);color:#fff;}
+  .stu-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;
+    border-bottom:1px solid var(--br);}
+  .stu-row:last-child{border-bottom:none;}
+  .stu-name{font-size:13.5px;font-weight:600;}
+  .stu-grade{font-size:10.5px;color:var(--tx3);margin-top:1px;}
+  .status-btns{display:flex;gap:6px;}
+  .st-btn{width:38px;height:34px;border-radius:8px;border:1.5px solid var(--br);background:var(--card2);
+    color:var(--tx3);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;}
+  .st-btn.on-P{background:var(--grn);border-color:var(--grn);color:#fff;}
+  .st-btn.on-A{background:var(--red);border-color:var(--red);color:#fff;}
+  .st-btn.on-L{background:var(--amb);border-color:var(--amb);color:#fff;}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--card2);
+    border:1.5px solid var(--br);color:var(--tx);padding:12px 18px;border-radius:10px;font-size:12.5px;
+    font-weight:600;z-index:100;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);
+    display:none;}
+  .toast.ok{border-color:var(--grn);}
+  .toast.err{border-color:var(--red);}
+  .empty{text-align:center;padding:30px 10px;color:var(--tx3);font-size:12.5px;}
+  .hint{font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.5;}
+  .logout{background:none;border:none;color:var(--tx3);font-size:11px;cursor:pointer;
+    text-decoration:underline;font-family:inherit;}
+  textarea.fi{resize:vertical;min-height:64px;}
+  .savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 0;margin-top:4px;}
+  .checklist{max-height:200px;overflow-y:auto;border:1.5px solid var(--br);border-radius:9px;padding:6px;}
+  .cl-item{display:flex;align-items:center;gap:9px;padding:8px 6px;font-size:13px;}
+  .cl-item input{width:16px;height:16px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>📱 KTC Staff App</h1>
+    <div class="sub" id="hdr-sub">Attendance &amp; Teaching Log</div>
+  </div>
+  <button class="logout" id="logout-btn" style="display:none" onclick="doLogout()">Logout</button>
+</div>
+
+<div class="wrap" id="app-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   KTC Staff App — lightweight, single-purpose companion app.
+   Talks DIRECTLY to the same Google Apps Script backend as the
+   main ERP (real-time, no local sync needed). Only shows:
+     - Attendance marking (for assigned classes only)
+     - Teaching Log entry (for assigned classes only)
+   No fees, no salary, no other students' data — the server-side
+   Apps Script itself enforces the class restriction, so this is
+   not just a UI hint.
+═══════════════════════════════════════════════════════ */
+
+const LS_URL   = '_ktc_staff_gs_url';
+const LS_LOGIN = '_ktc_staff_login'; // {staffId, pin}
+
+let STATE = {
+  gsUrl: localStorage.getItem(LS_URL) || '',
+  staffId: '', pin: '', staffName: '',
+  assignedClasses: [], students: [],
+  tab: 'att',
+  // attendance form state
+  attDate: todayStr(), attGrade: '', attBatch: '', attSession: 'morning',
+  attStatus: {}, // studentId -> 'P'|'A'|'L'
+  // teaching log form state
+  tlDate: todayStr(), tlGrade: '', tlBatch: '', tlSession: 'morning',
+  tlAbsent: {}
+};
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function toast(msg, kind){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (kind ? ' ' + kind : '');
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>{ t.style.display = 'none'; }, 3200);
+}
+
+function gsGet(params){
+  const url = STATE.gsUrl.replace(/\/$/,'') + '?' + new URLSearchParams(params).toString();
+  return fetch(url).then(r=>r.json());
+}
+
+/* ── Setup screen (first run — paste the Apps Script Web App URL once) ── */
+function renderSetup(){
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('hdr-sub').textContent = 'One-time setup';
+  document.getElementById('app-root').innerHTML = `
+    <div class="card">
+      <div class="fl">Apps Script Web App URL</div>
+      <div class="hint" style="margin-bottom:10px">Ask your admin for this link (same one used in the main ERP's Backup &amp; Sync settings). You only need to paste it once.</div>
+      <div class="fg"><input class="fi" id="setup-url" placeholder="https://script.google.com/macros/s/..."></div>
+      <button class="btn btn-pr" onclick="saveSetupUrl()">Continue →</button>
+    </div>`;
+}
+function saveSetupUrl(){
+  const v = document.getElementById('setup-url').value.trim();
+  if (!v.startsWith('http')) { toast('⚠️ Paste a valid URL', 'err'); return; }
+  STATE.gsUrl = v;
+  localStorage.setItem(LS_URL, v);
+  renderLogin();
+}
+
+/* ── Login screen ── */
+function renderLogin(){
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('hdr-sub').textContent = 'Staff Login';
+  document.getElementById('app-root').innerHTML = `
+    <div class="card">
+      <div class="fg"><label class="fl">Staff ID</label>
+        <input class="fi" id="login-id" placeholder="e.g. STF-001" autocapitalize="characters"></div>
+      <div class="fg"><label class="fl">PIN</label>
+        <input class="fi" id="login-pin" placeholder="••••" type="password" inputmode="numeric" maxlength="6"></div>
+      <button class="btn btn-pr" id="login-btn" onclick="doLogin()">🔓 Login</button>
+      <div class="hint">Your admin sets up your Staff ID, PIN, and which classes you can access (Staff → Edit → Staff App Access).</div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="renderSetup()">⚙️ Change server URL</button>`;
+}
+
+function doLogin(){
+  const staffId = document.getElementById('login-id').value.trim();
+  const pin     = document.getElementById('login-pin').value.trim();
+  if (!staffId || !pin) { toast('⚠️ Enter Staff ID and PIN', 'err'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  gsGet({action:'staffLogin', staffId, pin}).then(res=>{
+    btn.disabled = false; btn.textContent = '🔓 Login';
+    if (res.status !== 'ok') { toast('❌ ' + (res.msg||'Login failed'), 'err'); return; }
+    STATE.staffId = staffId; STATE.pin = pin;
+    STATE.staffName = res.staffName; STATE.assignedClasses = res.assignedClasses;
+    STATE.students = res.students;
+    STATE.attGrade = STATE.assignedClasses[0] || '';
+    STATE.tlGrade  = STATE.assignedClasses[0] || '';
+    localStorage.setItem(LS_LOGIN, JSON.stringify({staffId, pin}));
+    renderMain();
+  }).catch(()=>{
+    btn.disabled = false; btn.textContent = '🔓 Login';
+    toast('❌ Could not reach server. Check URL / internet.', 'err');
+  });
+}
+
+function doLogout(){
+  localStorage.removeItem(LS_LOGIN);
+  STATE.staffId = ''; STATE.pin = ''; STATE.students = []; STATE.assignedClasses = [];
+  renderLogin();
+}
+
+/* ── Main app (post-login) ── */
+function renderMain(){
+  document.getElementById('logout-btn').style.display = 'block';
+  document.getElementById('hdr-sub').textContent = STATE.staffName + ' · ' + STATE.assignedClasses.map(g=>g==='KG'?'KG':'Cl.'+g).join(', ');
+  document.getElementById('app-root').innerHTML = `
+    <div class="tabbar">
+      <div class="tab ${STATE.tab==='att'?'on':''}" onclick="switchTab('att')">📋 Attendance</div>
+      <div class="tab ${STATE.tab==='tl'?'on':''}" onclick="switchTab('tl')">📚 Teaching Log</div>
+    </div>
+    <div id="tab-content"></div>`;
+  renderTabContent();
+}
+function switchTab(t){ STATE.tab = t; renderMain(); }
+
+function classChips(selected, onSel){
+  return `<div class="chip-row">${STATE.assignedClasses.map(g=>
+    `<div class="chip ${g===selected?'sel':''}" onclick="${onSel}('${g}')">${g==='KG'?'KG':'Class '+g}</div>`
+  ).join('')}</div>`;
+}
+
+function studentsFor(grade, batch){
+  return STATE.students.filter(s => s.grade === grade && (!batch || batch==='__all__' || s.course === batch));
+}
+function batchOptionsFor(grade){
+  const set = new Set(STATE.students.filter(s=>s.grade===grade && s.course).map(s=>s.course));
+  return [...set];
+}
+
+/* ═══ Attendance tab ═══ */
+function renderTabContent(){
+  if (STATE.tab === 'att') renderAttTab(); else renderTlTab();
+}
+
+function renderAttTab(){
+  const batches = batchOptionsFor(STATE.attGrade);
+  const list = studentsFor(STATE.attGrade, STATE.attBatch);
+  list.forEach(s => { if (!STATE.attStatus[s.id]) STATE.attStatus[s.id] = 'P'; });
+
+  document.getElementById('tab-content').innerHTML = `
+    <div class="card">
+      <div class="row">
+        <div class="fg"><label class="fl">Date</label>
+          <input class="fi" type="date" id="att-date" value="${STATE.attDate}" onchange="STATE.attDate=this.value"></div>
+        <div class="fg"><label class="fl">Session</label>
+          <select class="fi" id="att-session" onchange="STATE.attSession=this.value">
+            <option value="morning" ${STATE.attSession==='morning'?'selected':''}>☀️ Morning</option>
+            <option value="evening" ${STATE.attSession==='evening'?'selected':''}>🌙 Evening</option>
+          </select></div>
+      </div>
+      <label class="fl">Class</label>
+      ${classChips(STATE.attGrade, 'setAttGrade')}
+      ${batches.length ? `
+        <label class="fl" style="margin-top:12px">Batch</label>
+        <div class="chip-row">
+          <div class="chip ${!STATE.attBatch?'sel':''}" onclick="setAttBatch('')">All</div>
+          ${batches.map(b=>`<div class="chip ${STATE.attBatch===b?'sel':''}" onclick="setAttBatch('${b.replace(/'/g,"\\'")}')">${b}</div>`).join('')}
+        </div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="fl" style="margin-bottom:10px">Students (${list.length})</div>
+      ${list.length ? list.map(s => `
+        <div class="stu-row">
+          <div><div class="stu-name">${s.name}</div><div class="stu-grade">${s.grade==='KG'?'KG':'Class '+s.grade}${s.course?' · '+s.course:''}</div></div>
+          <div class="status-btns">
+            <button class="st-btn ${STATE.attStatus[s.id]==='P'?'on-P':''}" onclick="setAttStatus('${s.id}','P')">P</button>
+            <button class="st-btn ${STATE.attStatus[s.id]==='A'?'on-A':''}" onclick="setAttStatus('${s.id}','A')">A</button>
+            <button class="st-btn ${STATE.attStatus[s.id]==='L'?'on-L':''}" onclick="setAttStatus('${s.id}','L')">L</button>
+          </div>
+        </div>`).join('') : '<div class="empty">No students in this class yet.</div>'}
+    </div>
+
+    ${list.length ? `<div class="savebar"><button class="btn btn-pr" id="att-save-btn" onclick="saveAttendance()">💾 Save Attendance (${list.length} students)</button></div>` : ''}
+  `;
+}
+function setAttGrade(g){ STATE.attGrade = g; STATE.attBatch = ''; renderAttTab(); }
+function setAttBatch(b){ STATE.attBatch = b; renderAttTab(); }
+function setAttStatus(sid, st){ STATE.attStatus[sid] = st; renderAttTab(); }
+
+function saveAttendance(){
+  const list = studentsFor(STATE.attGrade, STATE.attBatch);
+  if (!list.length) return;
+  const records = list.map(s => ({ studentId: s.id, status: STATE.attStatus[s.id] || 'P' }));
+  const btn = document.getElementById('att-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  gsGet({
+    action: 'staffMarkAttendance',
+    staffId: STATE.staffId, pin: STATE.pin,
+    date: STATE.attDate, batch: STATE.attBatch || STATE.attGrade,
+    session: STATE.attSession, records: JSON.stringify(records)
+  }).then(res=>{
+    btn.disabled = false; btn.textContent = '💾 Save Attendance (' + list.length + ' students)';
+    if (res.status === 'ok') toast('✅ Attendance saved for ' + res.saved + ' students', 'ok');
+    else toast('❌ ' + (res.msg||'Save failed'), 'err');
+  }).catch(()=>{
+    btn.disabled = false; btn.textContent = '💾 Save Attendance (' + list.length + ' students)';
+    toast('❌ Network error — try again', 'err');
+  });
+}
+
+/* ═══ Teaching Log tab ═══ */
+function renderTlTab(){
+  const batches = batchOptionsFor(STATE.tlGrade);
+  const roster = studentsFor(STATE.tlGrade, STATE.tlBatch);
+
+  document.getElementById('tab-content').innerHTML = `
+    <div class="card">
+      <div class="row">
+        <div class="fg"><label class="fl">Date</label>
+          <input class="fi" type="date" id="tl-date" value="${STATE.tlDate}" onchange="STATE.tlDate=this.value"></div>
+        <div class="fg"><label class="fl">Session</label>
+          <select class="fi" onchange="STATE.tlSession=this.value">
+            <option value="morning" ${STATE.tlSession==='morning'?'selected':''}>☀️ Morning</option>
+            <option value="evening" ${STATE.tlSession==='evening'?'selected':''}>🌙 Evening</option>
+          </select></div>
+      </div>
+      <label class="fl">Class</label>
+      ${classChips(STATE.tlGrade, 'setTlGrade')}
+      ${batches.length ? `
+        <label class="fl" style="margin-top:12px">Batch (optional)</label>
+        <div class="chip-row">
+          <div class="chip ${!STATE.tlBatch?'sel':''}" onclick="setTlBatch('')">General</div>
+          ${batches.map(b=>`<div class="chip ${STATE.tlBatch===b?'sel':''}" onclick="setTlBatch('${b.replace(/'/g,"\\'")}')">${b}</div>`).join('')}
+        </div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="fg"><label class="fl">Subject *</label><input class="fi" id="tl-subject" placeholder="e.g. Mathematics"></div>
+      <div class="fg"><label class="fl">Topic</label><input class="fi" id="tl-topic" placeholder="e.g. Quadratic Equations"></div>
+      <div class="fg"><label class="fl">Lesson Notes</label><textarea class="fi" id="tl-notes" placeholder="What was covered today..."></textarea></div>
+      <div class="fg"><label class="fl">Homework</label><input class="fi" id="tl-hw" placeholder="e.g. Exercise 4.2, Q1-10"></div>
+      <div class="fg"><label class="fl">Day Order (optional)</label><input class="fi" id="tl-dayorder" placeholder="e.g. 3" inputmode="numeric"></div>
+    </div>
+
+    <div class="card">
+      <div class="fl" style="margin-bottom:8px">Mark students absent today (optional)</div>
+      ${roster.length ? `<div class="checklist">${roster.map(s=>`
+        <label class="cl-item">
+          <input type="checkbox" ${STATE.tlAbsent[s.id]?'checked':''} onchange="toggleTlAbsent('${s.id}', this.checked)">
+          ${s.name} <span style="color:var(--tx3);font-size:11px">(${s.grade==='KG'?'KG':'Class '+s.grade}${s.course?' · '+s.course:''})</span>
+        </label>`).join('')}</div>` : '<div class="empty">No students in this class yet.</div>'}
+    </div>
+
+    <div class="savebar"><button class="btn btn-pr" id="tl-save-btn" onclick="saveTeachingLog()">💾 Save Teaching Log</button></div>
+  `;
+}
+function setTlGrade(g){ STATE.tlGrade = g; STATE.tlBatch = ''; STATE.tlAbsent = {}; renderTlTab(); }
+function setTlBatch(b){ STATE.tlBatch = b; renderTlTab(); }
+function toggleTlAbsent(sid, checked){ STATE.tlAbsent[sid] = checked; }
+
+function saveTeachingLog(){
+  const subject = document.getElementById('tl-subject').value.trim();
+  if (!STATE.tlGrade) { toast('⚠️ Select a class', 'err'); return; }
+  if (!subject) { toast('⚠️ Subject is required', 'err'); return; }
+
+  const entry = {
+    date: STATE.tlDate, grade: STATE.tlGrade, batch: STATE.tlBatch, session: STATE.tlSession,
+    subject, topic: document.getElementById('tl-topic').value.trim(),
+    notes: document.getElementById('tl-notes').value.trim(),
+    homework: document.getElementById('tl-hw').value.trim(),
+    dayOrder: document.getElementById('tl-dayorder').value.trim(),
+    absentStudentIds: Object.keys(STATE.tlAbsent).filter(id => STATE.tlAbsent[id])
+  };
+  const btn = document.getElementById('tl-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  gsGet({
+    action: 'staffAddTeachingLog', staffId: STATE.staffId, pin: STATE.pin,
+    entry: JSON.stringify(entry)
+  }).then(res=>{
+    btn.disabled = false; btn.textContent = '💾 Save Teaching Log';
+    if (res.status === 'ok') {
+      toast('✅ Teaching log saved', 'ok');
+      document.getElementById('tl-subject').value = '';
+      document.getElementById('tl-topic').value = '';
+      document.getElementById('tl-notes').value = '';
+      document.getElementById('tl-hw').value = '';
+      STATE.tlAbsent = {};
+      renderTlTab();
+    } else toast('❌ ' + (res.msg||'Save failed'), 'err');
+  }).catch(()=>{
+    btn.disabled = false; btn.textContent = '💾 Save Teaching Log';
+    toast('❌ Network error — try again', 'err');
+  });
+}
+
+/* ── Boot ── */
+(function boot(){
+  if (!STATE.gsUrl) { renderSetup(); return; }
+  const saved = localStorage.getItem(LS_LOGIN);
+  if (saved) {
+    try {
+      const {staffId, pin} = JSON.parse(saved);
+      STATE.staffId = staffId; STATE.pin = pin;
+      document.getElementById('hdr-sub').textContent = 'Signing in…';
+      gsGet({action:'staffLogin', staffId, pin}).then(res=>{
+        if (res.status === 'ok') {
+          STATE.staffName = res.staffName; STATE.assignedClasses = res.assignedClasses;
+          STATE.students = res.students;
+          STATE.attGrade = STATE.assignedClasses[0] || '';
+          STATE.tlGrade  = STATE.assignedClasses[0] || '';
+          renderMain();
+        } else { renderLogin(); }
+      }).catch(()=>renderLogin());
+    } catch(e) { renderLogin(); }
+  } else {
+    renderLogin();
+  }
+})();
+</script>
+</body>
+</html>
